@@ -1,0 +1,28 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Virtual environments
+venv/
+.venv/
+env/
+ENV/
+
+# IDE & OS settings
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Hugging Face & PyTorch local cache
+.cache/
+huggingface/
+*.pt
+*.bin
+*.safetensors
+
+# Test & coverage caches
+.pytest_cache/
+.coverage
+htmlcov/
