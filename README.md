@@ -47,11 +47,6 @@ Upon execution, the runtime exports the following diagnostic visual assets direc
    ```bash
    python main.py
    ```
-3. Run the automated unit test suite (utilizing lightweight mocked `T5Config` architectures for fast offline execution):
-   ```bash
-   python -m unittest discover -s tests -p "test_*.py" -v
-   ```
-
 ---
 
 ## Future Roadmap / 今後のロードマップ
