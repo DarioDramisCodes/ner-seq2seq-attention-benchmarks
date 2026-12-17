@@ -18,7 +18,6 @@ import numpy as np
 import seaborn as sns
 import torch
 from datasets import load_dataset
-from sklearn.metrics import accuracy_score
 from transformers import AutoModelForSeq2SeqLM, AutoTokenizer, logging as hf_logging
 
 hf_logging.set_verbosity_error()
@@ -156,7 +155,9 @@ def evaluate_and_plot(audit: dict, samples: list[dict]) -> dict:
     precision = tp / (tp + fp) if (tp + fp) else 0.0
     recall = tp / (tp + fn) if (tp + fn) else 0.0
     f1 = (2 * precision * recall / (precision + recall)) if (precision + recall) else 0.0
-    tok_acc = accuracy_score([t for seq in audit["y_true"] for t in seq], [t for seq in audit["y_pred"] for t in seq])
+    flat_true = [t for seq in audit["y_true"] for t in seq]
+    flat_pred = [t for seq in audit["y_pred"] for t in seq]
+    tok_acc = sum(t == p for t, p in zip(flat_true, flat_pred)) / len(flat_true) if flat_true else 0.0
     metrics = {"Span Precision": precision, "Span Recall": recall, "Span F1-Score": f1, "Token Accuracy": tok_acc}
 
     plt.figure(figsize=(7, 4))
