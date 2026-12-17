@@ -142,8 +142,9 @@ def run_encoder_decoder_audit(samples: list[dict], tokenizer, model) -> dict:
     return {"y_true": y_true, "y_pred": y_pred, "attention_scores": attn_scores, "heatmap_data": heatmap_data}
 
 
-def evaluate_and_plot(audit: dict, samples: list[dict]) -> dict:
+def evaluate_and_plot(audit: dict, samples: list[dict], output_dir: Path = BASE_DIR) -> dict:
     """Computes strict span Precision, Recall, F1 + Token Accuracy and saves diagnostic plots."""
+    output_dir.mkdir(parents=True, exist_ok=True)
     tp = fp = fn = 0
     for s, pred_bio in zip(samples, audit["y_pred"]):
         true_set = {(e["text"].lower(), e["type"]) for e in s["entities"]}
@@ -167,7 +168,7 @@ def evaluate_and_plot(audit: dict, samples: list[dict]) -> dict:
     for i, val in enumerate(metrics.values()):
         plt.text(i, val + 0.02, f"{val:.2%}", ha="center", fontweight="bold")
     plt.tight_layout()
-    plt.savefig(BASE_DIR / "ner_4_metrics_benchmark.png", dpi=300)
+    plt.savefig(output_dir / "ner_4_metrics_benchmark.png", dpi=300)
     plt.close()
 
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13, 5))
@@ -179,7 +180,7 @@ def evaluate_and_plot(audit: dict, samples: list[dict]) -> dict:
         ax2.set_title("Encoder-Decoder Cross-Attention Matrix")
         ax2.tick_params(axis="x", rotation=45)
     plt.tight_layout()
-    plt.savefig(BASE_DIR / "cross_attention_audit.png", dpi=300)
+    plt.savefig(output_dir / "cross_attention_audit.png", dpi=300)
     plt.close()
     return metrics
 
@@ -199,4 +200,5 @@ def main():
 
 if __name__ == "__main__":
     main()
+
 
