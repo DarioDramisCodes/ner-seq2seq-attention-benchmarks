@@ -1,6 +1,12 @@
 # Encoder-Decoder NER Audit & Cross-Attention Interpretability (PoC)
 ### エンコーダ・デコーダ型固有表現抽出（NER）監査およびクロスアテンション解釈性ベンチマーク
 
+![Python](https://img.shields.io/badge/Python-3.12-blue)
+![PyTorch](https://img.shields.io/badge/PyTorch-Seq2Seq-EE4C2C)
+![HuggingFace](https://img.shields.io/badge/HuggingFace-Flan--T5-FFD21E)
+![CI/CD](https://img.shields.io/badge/CI%2FCD-GitHub_Actions-2088FF)
+![Docker](https://img.shields.io/badge/Docker-Ready-2496ED)
+
 ## Project Overview / プロジェクト概要
 
 This Proof of Concept (PoC) demonstrates an end-to-end Sequence-to-Sequence (Seq2Seq) Named Entity Recognition (NER) evaluation and interpretability pipeline. Rather than relying on traditional token-level classification heads, this architecture reformulates entity extraction (`PER`, `ORG`, `LOC`, `MISC`) as a generative text-to-text task utilizing `google/flan-t5-base` evaluated on the CoNLL-2003 benchmark (`lhoestq/conll2003`, validation split).
@@ -31,6 +37,8 @@ Evaluates generative extraction quality across strict entity boundaries and toke
 
 ## Analytical Artifacts / 生成される成果物
 Upon execution, the runtime exports the following diagnostic visual assets directly within the workspace:
+- `attention_allocation_breakdown.png` (Comparison of attention mass directed to entity vs. background tokens)
+- `class_imbalance_vs_predictions.png` (Distribution of dataset entity frequencies against model predictions)
 - `ner_4_metrics_benchmark.png` (Bar chart comparing Span Precision, Span Recall, Span F1-Score, and Token Accuracy)
 - `cross_attention_audit.png` (Dual-panel figure displaying the Cross-Attention Entity Focus distribution and the Encoder-Decoder Cross-Attention matrix heatmap)
 
@@ -38,14 +46,29 @@ Upon execution, the runtime exports the following diagnostic visual assets direc
 
 ## Setup and Execution / 実行手順
 
-### Local Python Environment / ローカルPython環境
-1. Ensure Python 3.12+ is installed in your workspace environment and install the required dependencies:
+### Method A: Local Python Environment / ローカルPython環境
+1. Install the required packages on Python 3.12+:
    ```bash
    pip install -r requirements.txt
    ```
-2. Execute the centralized audit and evaluation pipeline:
+2. Run the evaluation and interpretability pipeline:
    ```bash
    python main.py
+   ```
+3. Execute the unit test suite:
+   ```bash
+   python -m unittest discover -s tests -p "test_*.py" -v
+   ```
+
+### Method B: Containerized Isolation (Docker) / Docker環境
+This pipeline runs as a standalone batch job with pre-cached `google/flan-t5-base` weights:
+1. Build the Docker image (runs unit tests automatically during build):
+   ```bash
+   docker build -t ner-seq2seq-attention-benchmarks .
+   ```
+2. Execute the container:
+   ```bash
+   docker run --rm ner-seq2seq-attention-benchmarks
    ```
 ---
 
@@ -56,7 +79,6 @@ To bridge the gap between clean academic benchmarks and enterprise-grade NLP sys
 - **Full-Scale Dataset & Batched Benchmarking:** Expand beyond the initial validation subset (`n_samples = 25`) to full dataset splits and multi-domain corpora (e.g., OntoNotes 5.0, Few-NERD) using batched tensor inference for statistically robust evaluation.
 - **Unstructured & Noisy Text Ingestion Engine:** Move beyond pre-tokenized, pre-ordered Hugging Face arrays by building a preprocessing layer with text normalization, sentence segmentation, and overlapping sliding-window chunking to extract entities from raw, noisy, unformatted documents (PDFs, logs, scraped streams) without exceeding token limits (`max_source_len`).
 - **Cloud-Native Encoder Virtualization & Microservice Deployment:** Decouple the encoder-decoder engine into a containerized, cloud-virtualized API service enabling scalable remote GPU/CPU inference.
-- **Containerized Isolation & CI/CD Automation:** Package the runtime inside a reproducible container environment and configure automated test pipelines for continuous validation.
 - **Parameter-Efficient Fine-Tuning (LoRA / QLoRA):** Benchmark zero-shot `flan-t5-base` extraction against fine-tuned checkpoints on specialized domain corpora.
 - **Constrained Decoding & Layer-Wise Attention Attribution:** Implement grammar-guided beam search alongside multi-head attention tracking across all decoder layers.
 
