@@ -1,0 +1,22 @@
+{
+  "checkpoint": "google/flan-t5-base",
+  "dataset_name": "lhoestq/conll2003",
+  "split": "validation",
+  "n_samples": 25,
+  "max_source_len": 128,
+  "max_target_len": 64,
+  "attention_layer_idx": -1,
+  "seed": 26,
+  "device": "cpu",
+  "label_map": {
+    "0": "O",
+    "1": "B-PER",
+    "2": "I-PER",
+    "3": "B-ORG",
+    "4": "I-ORG",
+    "5": "B-LOC",
+    "6": "I-LOC",
+    "7": "B-MISC",
+    "8": "I-MISC"
+  }
+}
