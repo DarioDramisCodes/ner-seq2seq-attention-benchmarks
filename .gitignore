@@ -29,3 +29,6 @@ htmlcov/
 
 
 
+
+# Generated diagnostic plots
+*.png
